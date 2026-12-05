@@ -1,5 +1,9 @@
 # Data Analytics Projects & Dashboards
 
+<!-- PROFILE_CARD_START -->
+<!-- Shared personal card will be added after the final image is supplied. Planned path: assets/profile-card.png -->
+<!-- PROFILE_CARD_END -->
+
 > **Portfolio navigation:** the employer-facing overview is the [single career portfolio](https://blvxx.github.io/portfolio/). This repository contains reproducible analytics projects, data pipelines, SQL/Python analysis and dashboard evidence.
 
 
