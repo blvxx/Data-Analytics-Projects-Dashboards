@@ -1,9 +1,9 @@
 # Data Analytics Projects & Dashboards
 
-> **Portfolio navigation:** the employer-facing overview is the [single career portfolio](https://blvxx.github.io/portfolio/). This repository contains reproducible analytics projects, data pipelines, SQL/Python analysis and dashboard evidence.
+> **Engineering context:** part of the [blvxx Independent Engineering lab](https://blvxx.github.io/portfolio/). This repository contains reproducible analytics projects, data pipelines, SQL/Python analysis and dashboard evidence.
 
 
-**Target roles:** Data Analyst · Marketing Analyst · BI / Reporting Analyst  
+**Focus:** reproducible analytics · data provenance · SQL / Python · business metrics · dashboards
 **Stack:** Python · SQL · pandas · DuckDB · Plotly
 
 [Открыть опубликованные интерактивные дашборды](https://blvxx.github.io/Data-Analytics-Projects-Dashboards/) · [Посмотреть исходный код и ETL](https://github.com/blvxx/Data-Analytics-Projects-Dashboards)
