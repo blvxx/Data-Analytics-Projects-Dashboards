@@ -144,7 +144,7 @@
 
 ## Проверенный запуск на реальных данных
 
-**Последний подтверждённый полный запуск на реальных источниках: 28 ноября 2026 года.** Все три pipeline были выполнены на первоисточниках в GitHub Actions; проверки объёма данных, качества и SQL/Python-сверки прошли.
+**Последний подтверждённый полный запуск на реальных источниках: 17 декабря 2026 года.** Все три pipeline были заново выполнены в Docker на первоисточниках; проверки объёма данных, качества и SQL/Python-сверки прошли. Сборка сайта, manifest freshness и публикация GitHub Pages также завершились успешно.
 
 | Проект | Фактический результат |
 |---|---|
@@ -154,8 +154,8 @@
 
 **Важные оговорки:** маркетинговая конверсия относится к исследовательским сессиям и не является ROAS/ROI. E-commerce набор исторический (2009–2011), валовая выручка исключает отмены и отрицательные количества, а клиентская аналитика использует только строки с Customer ID. Макроданные — агрегаты World Bank; ВВП на душу населения в текущих USD не является реальным экономическим ростом, а корреляции не доказывают причинность.
 
-- [Последний полный Docker-запуск, сборка и публикация GitHub Pages — 24.11.2026](https://github.com/blvxx/Data-Analytics-Projects-Dashboards/actions/runs/46151765691)
-- [CI: unit-тесты и компиляция](https://github.com/blvxx/Data-Analytics-Projects-Dashboards/actions/runs/45392554572)
+- [Последний полный Docker-запуск, валидация и публикация GitHub Pages — 17.12.2026](https://github.com/blvxx/Data-Analytics-Projects-Dashboards/actions/runs/50039377737)
+- [CI: unit-тесты, компиляция и Docker-проверки](https://github.com/blvxx/Data-Analytics-Projects-Dashboards/actions/runs/50039378923)
 
 CI проверяет тесты, синтаксис Python и повторно выполняет 14 unit-тестов внутри Docker Compose; отдельный workflow запускает все три ETL внутри Docker, загружает полные исходники, проверяет ожидаемый объём и SQL/Python reconciliation, собирает интерактивные HTML-дашборды. В публичный артефакт входят только агрегированные результаты и визуализации, не построчные сессии и не клиентские ID.
 
@@ -169,6 +169,7 @@ CI проверяет тесты, синтаксис Python и повторно 
 Статический сайт собирается из пяти аналитических кейсов. Первые три проекта публикуют интерактивные HTML-дашборды из воспроизводимых pipeline; Customer Retention и Subscription Revenue публикуют отдельные страницы кейсов с методологией и ограничениями.
 
 - [Главная страница — Data Analytics Projects & Dashboards](https://blvxx.github.io/Data-Analytics-Projects-Dashboards/)
+- [Манифест последней сборки, Git SHA и источников данных](https://blvxx.github.io/Data-Analytics-Projects-Dashboards/data-refresh.json)
 - [01. Marketing Analytics — конверсия и поведение посетителей](https://blvxx.github.io/Data-Analytics-Projects-Dashboards/01_marketing_analytics/dashboard.html)
 - [02. E-commerce Analytics — продажи, RFM и когорты](https://blvxx.github.io/Data-Analytics-Projects-Dashboards/02_ecommerce_analytics/dashboard.html)
 - [03. CIS Macro Analytics — макроэкономические показатели стран СНГ](https://blvxx.github.io/Data-Analytics-Projects-Dashboards/03_cis_macro_analytics/dashboard.html)
