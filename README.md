@@ -1,5 +1,7 @@
 # Data Analytics Projects & Dashboards
 
+[![CI](https://github.com/blvxx/Data-Analytics-Projects-Dashboards/actions/workflows/ci.yml/badge.svg)](https://github.com/blvxx/Data-Analytics-Projects-Dashboards/actions/workflows/ci.yml) [![Real data refresh](https://github.com/blvxx/Data-Analytics-Projects-Dashboards/actions/workflows/run-real-data.yml/badge.svg)](https://github.com/blvxx/Data-Analytics-Projects-Dashboards/actions/workflows/run-real-data.yml) · [Опубликованные дашборды](https://blvxx.github.io/Data-Analytics-Projects-Dashboards/)
+
 > **Engineering context:** part of the [blvxx Independent Engineering lab](https://blvxx.github.io/portfolio/). This repository contains reproducible analytics projects, data pipelines, SQL/Python analysis and dashboard evidence.
 
 
@@ -142,7 +144,7 @@
 
 ## Проверенный запуск на реальных данных
 
-**Последний подтверждённый полный запуск: 24 ноября 2026 года.** Все три pipeline были выполнены на первоисточниках в GitHub Actions; проверки объёма данных, качества и SQL/Python-сверки прошли.
+**Последний подтверждённый полный запуск на реальных источниках: 28 ноября 2026 года.** Все три pipeline были выполнены на первоисточниках в GitHub Actions; проверки объёма данных, качества и SQL/Python-сверки прошли.
 
 | Проект | Фактический результат |
 |---|---|
@@ -152,7 +154,7 @@
 
 **Важные оговорки:** маркетинговая конверсия относится к исследовательским сессиям и не является ROAS/ROI. E-commerce набор исторический (2009–2011), валовая выручка исключает отмены и отрицательные количества, а клиентская аналитика использует только строки с Customer ID. Макроданные — агрегаты World Bank; ВВП на душу населения в текущих USD не является реальным экономическим ростом, а корреляции не доказывают причинность.
 
-- [Последний полный Docker-запуск, сборка и публикация GitHub Pages — 24.11.2026](https://github.com/blvxx/Data-Analytics-Projects-Dashboards/actions/runs/45394565431)
+- [Последний полный Docker-запуск, сборка и публикация GitHub Pages — 24.11.2026](https://github.com/blvxx/Data-Analytics-Projects-Dashboards/actions/runs/46151765691)
 - [CI: unit-тесты и компиляция](https://github.com/blvxx/Data-Analytics-Projects-Dashboards/actions/runs/45392554572)
 
 CI проверяет тесты, синтаксис Python и повторно выполняет 14 unit-тестов внутри Docker Compose; отдельный workflow запускает все три ETL внутри Docker, загружает полные исходники, проверяет ожидаемый объём и SQL/Python reconciliation, собирает интерактивные HTML-дашборды. В публичный артефакт входят только агрегированные результаты и визуализации, не построчные сессии и не клиентские ID.
@@ -173,7 +175,7 @@ CI проверяет тесты, синтаксис Python и повторно 
 - [04. Customer Retention & Sales Analytics](https://blvxx.github.io/Data-Analytics-Projects-Dashboards/customer-retention-analytics/)
 - [05. Subscription Revenue & Retention Analytics](https://blvxx.github.io/Data-Analytics-Projects-Dashboards/subscription-revenue-analytics/)
 
-[Workflow сборки и публикации GitHub Pages](https://github.com/blvxx/Data-Analytics-Projects-Dashboards/actions/workflows/build-dashboards.yml). Из Customer Retention публикуются только агрегированные результаты; исходные строки клиентов в Pages artifact не включаются. Subscription Revenue использует полностью синтетические записи и не является рыночным бенчмарком.
+[Единый workflow полной загрузки, проверки и публикации](https://github.com/blvxx/Data-Analytics-Projects-Dashboards/actions/workflows/run-real-data.yml). Он запускается после изменений pipeline и по ежемесячному расписанию; публикация выполняется только после проверок объёма источников, качества и SQL/Python-сверки. Из Customer Retention публикуются только агрегированные результаты; исходные строки клиентов в Pages artifact не включаются. Subscription Revenue использует полностью синтетические записи и не является рыночным бенчмарком.
 
 ## Смежный инженерный кейс: Data Quality и ETL QA
 
