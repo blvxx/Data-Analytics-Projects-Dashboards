@@ -154,8 +154,8 @@
 
 **Важные оговорки:** маркетинговая конверсия относится к исследовательским сессиям и не является ROAS/ROI. E-commerce набор исторический (2009–2011), валовая выручка исключает отмены и отрицательные количества, а клиентская аналитика использует только строки с Customer ID. Макроданные — агрегаты World Bank; ВВП на душу населения в текущих USD не является реальным экономическим ростом, а корреляции не доказывают причинность.
 
-- [Последний полный Docker-запуск, валидация и публикация GitHub Pages — 17.12.2026](https://github.com/blvxx/Data-Analytics-Projects-Dashboards/actions/runs/50039377737)
-- [CI: unit-тесты, компиляция и Docker-проверки](https://github.com/blvxx/Data-Analytics-Projects-Dashboards/actions/runs/50039378923)
+- [Последний полный Docker-запуск, валидация и публикация GitHub Pages — 17.12.2026](https://github.com/blvxx/Data-Analytics-Projects-Dashboards/actions/runs/50058871577)
+- [CI: unit-тесты, компиляция и Docker-проверки](https://github.com/blvxx/Data-Analytics-Projects-Dashboards/actions/runs/50058871692)
 
 CI проверяет 33 теста, синтаксис Python и повторно выполняет те же 33 теста внутри Docker Compose; отдельный workflow запускает все три ETL внутри Docker, загружает полные исходники, проверяет ожидаемый объём и SQL/Python reconciliation, собирает интерактивные HTML-дашборды. В публичный артефакт входят только агрегированные результаты и визуализации, не построчные сессии и не клиентские ID.
 

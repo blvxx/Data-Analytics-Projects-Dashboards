@@ -13,7 +13,7 @@
 
 Три проекта используют реальные открытые источники, все три полных ETL были выполнены в Docker Compose, данные проверены, SQL/DuckDB-агрегаты сверены с Python там, где это реализовано, тесты и CI проходят.
 
-Публичные интерактивные дашборды опубликованы через GitHub Pages. Полный workflow от 24.11.2026 успешно выполнил все три ETL, сборку статического сайта и шаг Deploy GitHub Pages. [Открыть сайт портфолио](https://blvxx.github.io/Data-Analytics-Projects-Dashboards/) · [Проверить успешный deployment](https://github.com/blvxx/analyst-portfolio/actions/runs/45394565431).
+Публичные интерактивные дашборды опубликованы через GitHub Pages. Полный workflow от 17.12.2026 успешно выполнил все три ETL, сборку статического сайта и шаг Deploy GitHub Pages. [Открыть сайт портфолио](https://blvxx.github.io/Data-Analytics-Projects-Dashboards/) · [Проверить успешный deployment](https://github.com/blvxx/Data-Analytics-Projects-Dashboards/actions/runs/50058871577).
 
 Эта оценка намеренно строже, чем «в репозитории есть три ноутбука»: она учитывает реальные запуски, источники, очистку, ограничения и проверяемые артефакты.
 
@@ -100,14 +100,14 @@
 | CI | Выполнено | GitHub Actions: tests + compile + Docker tests |
 | Воспроизводимость | Выполнено | requirements.txt, Dockerfile, docker-compose.yml, Makefile и команды запуска |
 | Git-история | Выполнено | Последовательные коммиты кода, тестов, документации и workflow |
-| Публичные интерактивные дашборды | Выполнено | [GitHub Pages](https://blvxx.github.io/analyst-portfolio/): три дашборда; [успешный deployment](https://github.com/blvxx/analyst-portfolio/actions/runs/45394565431) |
+| Публичные интерактивные дашборды | Выполнено | [GitHub Pages](https://blvxx.github.io/Data-Analytics-Projects-Dashboards/): три дашборда; [успешный deployment](https://github.com/blvxx/Data-Analytics-Projects-Dashboards/actions/runs/50058871577) |
 | Реальный внешний пользователь / коммерческое использование | Не заявляется | Проекты — независимая практика на открытых данных |
 
 ## 3. Результаты CI и полных запусков
 
-- [Real Data Pipelines and Dashboards — полный Docker ETL, сборка и GitHub Pages deployment](https://github.com/blvxx/analyst-portfolio/actions/runs/45394565431)
-- [Опубликованный сайт с тремя дашбордами](https://blvxx.github.io/analyst-portfolio/)
-- [CI: tests, compileall и Docker Compose tests](https://github.com/blvxx/analyst-portfolio/actions/runs/45392554572)
+- [Real Data Pipelines and Dashboards — полный Docker ETL, сборка и GitHub Pages deployment](https://github.com/blvxx/Data-Analytics-Projects-Dashboards/actions/runs/50058871577)
+- [Опубликованный сайт с тремя дашбордами](https://blvxx.github.io/Data-Analytics-Projects-Dashboards/)
+- [CI: tests, compileall и Docker Compose tests](https://github.com/blvxx/Data-Analytics-Projects-Dashboards/actions/runs/50058871692)
 
 В публичный artifact входят только агрегаты, отчёты, CSV для визуализаций и HTML-дашборды. Построчные session data и транзакции с идентификаторами клиентов в site artifact не включаются.
 
@@ -136,3 +136,14 @@
 - World Bank API ingestion валидирует каждый объект наблюдения и страницы пагинации и закрывает session через context manager.
 - Marketing χ² output uses JSON null when a contingency table is degenerate; no non-standard NaN values are emitted for this case.
 - Полный набор тестов расширен до 33 cases; результаты последнего CI см. в workflow run linked from the repository README after validation.
+
+
+## Final verification — 17.12.2026
+
+- **CI:** 33 tests passed in the hosted environment and 33 passed inside Docker Compose; Python compileall passed.
+- **Source pipelines:** all three passed on the real UCI / World Bank datasets. E-commerce ingested 1,067,371 raw rows and retained 1,044,415 positive sales rows; Marketing processed 12,330 sessions and 1,908 purchases; Macro generated 600 observations and a 150-row six-country panel.
+- **Customer Retention:** 541,909 source rows were downloaded from the official UCI archive, the aggregate-only report and SQL cross-checks passed, and the refresh workflow completed successfully.
+- **Publication:** explicit aggregate-output allowlists, manifest validation, static dashboard build and GitHub Pages deployment all passed.
+- [Latest full Docker pipeline and Pages deployment](https://github.com/blvxx/Data-Analytics-Projects-Dashboards/actions/runs/50058871577) · [33-test CI run](https://github.com/blvxx/Data-Analytics-Projects-Dashboards/actions/runs/50058871692) · [Customer Retention data refresh](https://github.com/blvxx/Data-Analytics-Projects-Dashboards/actions/runs/50058871652).
+
+The technical portfolio demonstrates reproducible analytical work. It is not evidence of commercial client delivery or a substitute for production monitoring, credentials management and data-governance review.

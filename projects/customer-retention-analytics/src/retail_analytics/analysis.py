@@ -120,7 +120,7 @@ def build_rfm(
     ).clip(lower=0).round(2)
 
     anchor = pd.Timestamp(reference_date) if reference_date is not None else (
-        identified["InvoiceDate"].max().normalize() + pd.Timedelta(days=1)
+        identified["InvoiceDate"].max().normalize() + pd.DateOffset(days=1)
     )
     customer["recency_days"] = (anchor.normalize() - customer["last_purchase"].dt.normalize()).dt.days.clip(lower=0)
     customer["R"] = _quartile_score(customer["recency_days"], higher_is_better=False)
