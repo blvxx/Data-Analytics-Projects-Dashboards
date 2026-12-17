@@ -38,31 +38,52 @@ INDICATORS = {
 }
 
 
-def parse_api_payload(payload: list[Any], indicator_code: str) -> list[dict[str, Any]]:
+def parse_api_payload(payload: Any, indicator_code: str) -> list[dict[str, Any]]:
+    """Validate a World Bank page before converting observations to project rows."""
     if not isinstance(payload, list) or len(payload) < 2:
         raise ValueError("Unexpected World Bank API response shape")
-    observations = payload[1]
+    metadata, observations = payload[0], payload[1]
+    if not isinstance(metadata, dict):
+        raise ValueError("World Bank API pagination metadata is not an object")
     if observations is None:
         return []
     if not isinstance(observations, list):
         raise ValueError("World Bank API observations are not a list")
 
-    rows = []
-    for item in observations:
+    rows: list[dict[str, Any]] = []
+    for index, item in enumerate(observations):
+        if not isinstance(item, dict):
+            raise ValueError(f"World Bank observation {index} is not an object")
+
         country = item.get("country") or {}
-        country_code = (
-            item.get("countryiso3code")
-            or country.get("id")
-            or ""
-        ).upper()
+        indicator = item.get("indicator") or {}
+        if not isinstance(country, dict) or not isinstance(indicator, dict):
+            raise ValueError(f"World Bank observation {index} has invalid nested metadata")
+
+        raw_country_code = item.get("countryiso3code") or country.get("id") or ""
+        if not isinstance(raw_country_code, str):
+            raise ValueError(f"World Bank observation {index} has an invalid country code")
+        country_code = raw_country_code.strip().upper()
         country_code = ISO2_TO_ISO3.get(country_code, country_code)
+
+        raw_year = item.get("date")
+        year_text = str(raw_year) if raw_year is not None else ""
+        if len(year_text) != 4 or not year_text.isdigit():
+            raise ValueError(f"World Bank observation {index} has an invalid year: {raw_year!r}")
+
+        value = item.get("value")
+        if value is not None and (
+            isinstance(value, bool) or not isinstance(value, (int, float))
+        ):
+            raise ValueError(f"World Bank observation {index} has a non-numeric value")
+
         rows.append({
             "country_code": country_code,
             "country_name": country.get("value"),
-            "year": int(item["date"]),
+            "year": int(year_text),
             "indicator_code": indicator_code,
-            "indicator_name": (item.get("indicator") or {}).get("value"),
-            "value": item.get("value"),
+            "indicator_name": indicator.get("value"),
+            "value": value,
         })
     return rows
 
@@ -90,11 +111,15 @@ def fetch_indicator(
     end_year: int,
     timeout: int = 60,
 ) -> tuple[list[dict[str, Any]], list[Any]]:
+    if indicator_code not in INDICATORS:
+        raise ValueError(f"Unsupported World Bank indicator: {indicator_code}")
+    if not isinstance(start_year, int) or not isinstance(end_year, int) or start_year > end_year:
+        raise ValueError("The requested World Bank year range is invalid")
+    if timeout <= 0:
+        raise ValueError("World Bank request timeout must be positive")
+
     country_path = ";".join(COUNTRIES)
     url = f"{API_BASE}/country/{country_path}/indicator/{indicator_code}"
-    session = requests.Session()
-    retry = build_world_bank_retry_policy()
-    session.mount("https://", HTTPAdapter(max_retries=retry))
     params = {
         "format": "json",
         "date": f"{start_year}:{end_year}",
@@ -104,23 +129,41 @@ def fetch_indicator(
     headers = {"User-Agent": "blvxx-analyst-portfolio/1.0 (open-data research)"}
     payloads: list[Any] = []
     rows: list[dict[str, Any]] = []
-    page = 1
-    while True:
-        response = session.get(
-            url, params={**params, "page": page}, headers=headers, timeout=timeout
-        )
-        response.raise_for_status()
-        payload = response.json()
-        page_rows = parse_api_payload(payload, indicator_code)
-        rows.extend(page_rows)
-        payloads.append(payload)
-        if not payload or not isinstance(payload[0], dict):
-            raise ValueError(f"World Bank API returned invalid pagination metadata for {indicator_code}")
-        page_count = int(payload[0].get("pages") or 1)
-        if page >= page_count:
-            break
-        page += 1
-    session.close()
+
+    # The context manager closes the connection pool even if parsing or paging
+    # fails partway through a multi-page response.
+    with requests.Session() as session:
+        retry = build_world_bank_retry_policy()
+        session.mount("https://", HTTPAdapter(max_retries=retry))
+        page = 1
+        while True:
+            response = session.get(
+                url, params={**params, "page": page}, headers=headers, timeout=timeout
+            )
+            response.raise_for_status()
+            payload = response.json()
+            page_rows = parse_api_payload(payload, indicator_code)
+
+            metadata = payload[0]
+            try:
+                page_count = int(metadata.get("pages"))
+                returned_page = int(metadata.get("page"))
+            except (TypeError, ValueError):
+                raise ValueError(
+                    f"World Bank API returned invalid pagination metadata for {indicator_code}"
+                ) from None
+            if page_count < 1 or returned_page != page or page > page_count:
+                raise ValueError(
+                    f"World Bank API returned inconsistent pagination for {indicator_code}: "
+                    f"requested page {page}, received {returned_page} of {page_count}"
+                )
+
+            rows.extend(page_rows)
+            payloads.append(payload)
+            if page >= page_count:
+                break
+            page += 1
+
     return rows, payloads
 
 

@@ -2,6 +2,7 @@ import importlib.util
 from pathlib import Path
 
 import pandas as pd
+import pytest
 
 PROJECT_DIR = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("macro_pipeline", PROJECT_DIR / "pipeline.py")
@@ -128,3 +129,138 @@ def test_world_bank_retry_policy_covers_transient_gateway_errors():
     assert {429, 500, 502, 503, 504}.issubset(policy.status_forcelist)
     assert policy.allowed_methods == frozenset({"GET"})
     assert policy.respect_retry_after_header is True
+
+
+
+def test_parse_api_payload_rejects_malformed_observation_shapes():
+    metadata = {"page": 1, "pages": 1, "total": 1}
+    with pytest.raises(ValueError, match="not an object"):
+        macro_pipeline.parse_api_payload([metadata, ["bad row"]], "IT.NET.USER.ZS")
+
+    with pytest.raises(ValueError, match="invalid year"):
+        macro_pipeline.parse_api_payload(
+            [metadata, [{
+                "country": {"id": "KAZ", "value": "Kazakhstan"},
+                "date": "unknown",
+                "indicator": {"value": "Internet users"},
+                "value": 85.0,
+            }]],
+            "IT.NET.USER.ZS",
+        )
+
+    with pytest.raises(ValueError, match="non-numeric"):
+        macro_pipeline.parse_api_payload(
+            [metadata, [{
+                "country": {"id": "KAZ", "value": "Kazakhstan"},
+                "date": "2020",
+                "indicator": {"value": "Internet users"},
+                "value": "not-a-number",
+            }]],
+            "IT.NET.USER.ZS",
+        )
+
+
+def test_fetch_indicator_validates_pages_and_closes_session_on_failure(monkeypatch):
+    class Response:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return [{"page": 1, "pages": 0, "total": 0}, []]
+
+    class Session:
+        closed = False
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc, traceback):
+            self.closed = True
+
+        def mount(self, prefix, adapter):
+            self.mounted = prefix
+
+        def get(self, *args, **kwargs):
+            return Response()
+
+    session = Session()
+    monkeypatch.setattr(macro_pipeline.requests, "Session", lambda: session)
+
+    with pytest.raises(ValueError, match="inconsistent pagination"):
+        macro_pipeline.fetch_indicator("IT.NET.USER.ZS", 2020, 2021)
+
+    assert session.closed is True
+
+
+def test_fetch_indicator_reads_all_pages_and_preserves_page_order(monkeypatch):
+    class Response:
+        def __init__(self, payload):
+            self.payload = payload
+
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return self.payload
+
+    pages = [
+        [
+            {"page": 1, "pages": 2, "total": 2},
+            [{
+                "country": {"id": "KZ", "value": "Kazakhstan"},
+                "countryiso3code": "",
+                "date": "2020",
+                "indicator": {"value": "Internet users"},
+                "value": 85.0,
+            }],
+        ],
+        [
+            {"page": 2, "pages": 2, "total": 2},
+            [{
+                "country": {"id": "KZ", "value": "Kazakhstan"},
+                "countryiso3code": "",
+                "date": "2021",
+                "indicator": {"value": "Internet users"},
+                "value": None,
+            }],
+        ],
+    ]
+
+    class Session:
+        def __init__(self):
+            self.requested_pages = []
+            self.closed = False
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc, traceback):
+            self.closed = True
+
+        def mount(self, prefix, adapter):
+            return None
+
+        def get(self, url, params, headers, timeout):
+            self.requested_pages.append(params["page"])
+            return Response(pages[params["page"] - 1])
+
+    session = Session()
+    monkeypatch.setattr(macro_pipeline.requests, "Session", lambda: session)
+
+    rows, payloads = macro_pipeline.fetch_indicator("IT.NET.USER.ZS", 2020, 2021)
+
+    assert session.requested_pages == [1, 2]
+    assert session.closed is True
+    assert len(payloads) == 2
+    assert [row["year"] for row in rows] == [2020, 2021]
+    assert [row["country_code"] for row in rows] == ["KAZ", "KAZ"]
+    assert rows[1]["value"] is None
+
+
+def test_fetch_indicator_rejects_invalid_input_without_network():
+    with pytest.raises(ValueError, match="year range"):
+        macro_pipeline.fetch_indicator("IT.NET.USER.ZS", 2025, 2024)
+    with pytest.raises(ValueError, match="timeout"):
+        macro_pipeline.fetch_indicator("IT.NET.USER.ZS", 2020, 2021, timeout=0)
+    with pytest.raises(ValueError, match="Unsupported"):
+        macro_pipeline.fetch_indicator("UNKNOWN", 2020, 2021)

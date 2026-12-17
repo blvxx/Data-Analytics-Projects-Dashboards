@@ -144,15 +144,15 @@ def calculate_statistics(data: pd.DataFrame) -> dict[str, Any]:
         denominator = min(contingency.shape) - 1
         cramers_v = float(np.sqrt(chi2 / (n * denominator))) if denominator > 0 else 0.0
     else:
-        chi2, p_value, cramers_v = float("nan"), float("nan"), float("nan")
-        minimum_expected_frequency = float("nan")
+        chi2, p_value, cramers_v = None, None, None
+        minimum_expected_frequency = None
     return {
         "visitor_type_revenue_chi2": float(chi2),
         "visitor_type_revenue_p_value": float(p_value),
         "visitor_type_revenue_cramers_v": cramers_v,
         "minimum_expected_cell_frequency": minimum_expected_frequency,
         "chi_square_assumption_warning": bool(
-            np.isfinite(minimum_expected_frequency) and minimum_expected_frequency < 5
+            minimum_expected_frequency is not None and minimum_expected_frequency < 5
         ),
         "interpretation": "Association test only; it does not establish a causal effect.",
     }
@@ -288,9 +288,21 @@ def build_outputs(data: pd.DataFrame, quality: dict[str, Any], output_dir: Path)
         "",
         "## Statistical association",
         "",
-        f"- Chi-square p-value for visitor type × purchase: {statistics['visitor_type_revenue_p_value']:.6g}.",
-        f"- Cramér's V: {statistics['visitor_type_revenue_cramers_v']:.4f}.",
-        f"- Minimum expected cell frequency: {statistics['minimum_expected_cell_frequency']:.2f}.",
+        (
+            f"- Chi-square p-value for visitor type × purchase: {statistics['visitor_type_revenue_p_value']:.6g}."
+            if statistics["visitor_type_revenue_p_value"] is not None
+            else "- Chi-square association test was not calculated because the contingency table has insufficient variation."
+        ),
+        (
+            f"- Cramér's V: {statistics['visitor_type_revenue_cramers_v']:.4f}."
+            if statistics["visitor_type_revenue_cramers_v"] is not None
+            else "- Cramér's V is unavailable for this contingency table."
+        ),
+        (
+            f"- Minimum expected cell frequency: {statistics['minimum_expected_cell_frequency']:.2f}."
+            if statistics["minimum_expected_cell_frequency"] is not None
+            else "- Expected cell frequencies are unavailable."
+        ),
         "- This test evaluates association, not causality. Session data contain no advertising cost, margin or campaign attribution.",
         "",
         "## Limitations",

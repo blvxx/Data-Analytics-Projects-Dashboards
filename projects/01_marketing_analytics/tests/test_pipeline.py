@@ -63,3 +63,18 @@ def test_cleaning_flags_exact_duplicates_without_removing_observations(tmp_path)
     assert report["exact_duplicate_rows_flagged_not_removed"] == 1
     assert "duration_upper_1pct_flag" in clean.columns
     assert "negative_duration_flag" in clean.columns
+
+
+
+def test_statistics_use_json_nulls_when_contingency_table_has_no_variation():
+    frame = pd.DataFrame({
+        "visitor_type": ["New", "New", "Returning"],
+        "revenue": [True, True, True],
+    })
+    result = marketing_pipeline.calculate_statistics(frame)
+
+    assert result["visitor_type_revenue_chi2"] is None
+    assert result["visitor_type_revenue_p_value"] is None
+    assert result["visitor_type_revenue_cramers_v"] is None
+    assert result["minimum_expected_cell_frequency"] is None
+    assert result["chi_square_assumption_warning"] is False

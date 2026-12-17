@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 
 from scripts import build_site
@@ -55,7 +56,7 @@ def test_site_publishes_only_explicitly_allowlisted_customer_retention_outputs(
     assert not (public_dir / "old_unapproved_export.csv").exists()
 
     manifest = json.loads((site / "data-refresh.json").read_text(encoding="utf-8"))
-    assert manifest["git_sha"] == "local"
+    assert manifest["git_sha"] == os.getenv("GITHUB_SHA", "local")
     assert len(manifest["datasets"]) == 5
     assert (site / "index.html").is_file()
     assert (site / "subscription-revenue-analytics" / "index.html").is_file()

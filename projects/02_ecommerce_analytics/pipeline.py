@@ -141,7 +141,7 @@ def build_customer_outputs(sales: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFr
         ])
         return empty_rfm, empty_cohort
 
-    snapshot_date = sales["invoice_date"].max().normalize() + pd.Timedelta(days=1)
+    snapshot_date = sales["invoice_date"].max().normalize() + pd.Timedelta("1D")
     rfm = customer_sales.groupby("customer_id").agg(
         last_purchase=("invoice_date", "max"),
         frequency=("invoice", "nunique"),
