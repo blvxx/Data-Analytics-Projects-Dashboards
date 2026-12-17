@@ -117,3 +117,14 @@ def test_duplicate_country_year_indicator_key_is_rejected():
         assert "Duplicate" in str(exc)
     else:
         raise AssertionError("Duplicate keys should be rejected")
+
+
+def test_world_bank_retry_policy_covers_transient_gateway_errors():
+    policy = macro_pipeline.build_world_bank_retry_policy()
+    assert policy.total == 8
+    assert policy.connect == 5
+    assert policy.read == 5
+    assert policy.status == 8
+    assert {429, 500, 502, 503, 504}.issubset(policy.status_forcelist)
+    assert policy.allowed_methods == frozenset({"GET"})
+    assert policy.respect_retry_after_header is True
