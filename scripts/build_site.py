@@ -49,13 +49,19 @@ STATIC_CASES = [
         "slug": "customer-retention-analytics",
         "title": "Customer Retention & Sales Analytics",
         "description": "UCI Online Retail: очистка транзакций, возвраты, RFM, повторные покупки и когортное удержание",
-        "copy_generated": True,
+        "safe_generated_outputs": [
+            "summary.json", "findings.md", "monthly_sales.csv",
+            "country_sales_top10.csv", "top_products.csv", "rfm_segments.csv",
+            "cohort_sizes.csv", "cohort_retention.csv", "sql_monthly_sales.csv",
+            "sql_country_sales.csv", "sql_repeat_customers.csv",
+            "sql_rfm_segments.csv", "sql_cohort_retention.csv",
+        ],
     },
     {
         "slug": "subscription-revenue-analytics",
         "title": "Subscription Revenue & Retention Analytics",
         "description": "PostgreSQL BI: MRR / ARR, revenue bridge, churn, expansion, cohorts и quality checks на синтетической модели подписок",
-        "copy_generated": False,
+        "safe_generated_outputs": [],
     },
 ]
 
@@ -109,11 +115,17 @@ def main() -> None:
             raise FileNotFoundError(f"Static case page is missing: {source_page}")
         destination_dir.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source_page, destination_dir / "index.html")
-        if bool(case["copy_generated"]):
+        safe_generated_outputs = list(case["safe_generated_outputs"])
+        if safe_generated_outputs:
             generated = source_dir / "docs" / "generated"
             if not generated.exists():
                 raise FileNotFoundError(f"Generated public report is missing: {generated}")
-            shutil.copytree(generated, destination_dir / "docs" / "generated", dirs_exist_ok=True)
+            public_generated = destination_dir / "docs" / "generated"
+            # Start from an empty public directory: stale files must not survive
+            # a later change to the publication allowlist.
+            if public_generated.exists():
+                shutil.rmtree(public_generated)
+            copy_required(generated, public_generated, safe_generated_outputs)
         cards.append(
             "<article><h2>" + str(case["title"]) + "</h2><p>" + str(case["description"]) + "</p>"
             '<p><a href="' + slug + '/">Открыть кейс</a> '
