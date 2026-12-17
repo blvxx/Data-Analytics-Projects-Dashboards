@@ -1,6 +1,9 @@
 from __future__ import annotations
 
+import json
+import os
 import shutil
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -118,6 +121,32 @@ def main() -> None:
             + slug + '">Исходный код и методология</a></p></article>'
         )
 
+    generated_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    refresh_manifest = {
+        "generated_at_utc": generated_at,
+        "git_sha": os.getenv("GITHUB_SHA", "local"),
+        "datasets": [
+            "UCI Online Shoppers Purchasing Intention",
+            "UCI Online Retail II",
+            "World Bank Indicators API",
+            "UCI Online Retail (Customer Retention report)",
+            "Synthetic Subscription Revenue model",
+        ],
+        "interpretation": (
+            "This timestamp records successful dashboard assembly. It is not a claim "
+            "that the underlying historical datasets cover the current calendar period."
+        ),
+    }
+    (SITE / "data-refresh.json").write_text(
+        json.dumps(refresh_manifest, ensure_ascii=False, indent=2) + "\\n",
+        encoding="utf-8",
+    )
+    refresh_caption = (
+        '<p class="refresh-meta">Последняя успешная сборка данных и витрин: '
+        f'<time datetime="{generated_at}">{generated_at}</time> (UTC). '
+        'Периоды исходных наборов и ограничения см. в методологии каждого кейса.</p>'
+    )
+
     page = "\n".join([
         "<!doctype html>",
         '<html lang="ru"><head><meta charset="utf-8">',
@@ -132,7 +161,8 @@ def main() -> None:
         "</style></head><body>",
         "<header><h1>Data Analytics Projects & Dashboards</h1>",
         "<p>Пять аналитических кейсов: три воспроизводимых pipeline на открытых данных и два отдельных направления Customer Retention и Subscription Revenue. Для каждого доступны методология, ограничения и исходные материалы.</p>",
-        "<p>Проекты — независимые аналитические работы на публичных данных, не коммерческие клиентские кейсы.</p></header>",
+        "<p>Проекты — независимые аналитические работы на публичных данных, не коммерческие клиентские кейсы.</p>",
+        refresh_caption, "</header>",
         *cards,
         '<footer><a href="https://github.com/blvxx/Data-Analytics-Projects-Dashboards">Исходный код на GitHub</a> · '
         '<a href="https://github.com/blvxx">Профиль GitHub</a></footer>',
