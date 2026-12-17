@@ -12,7 +12,7 @@ on:
       - ".github/workflows/run-real-data.yml"
   workflow_dispatch:
   schedule:
-    - cron: "17 6 1 * *"
+    - cron: "17 8 1 * *"
 
 permissions:
   contents: read
@@ -177,6 +177,23 @@ jobs:
           path: projects/03_cis_macro_analytics/outputs
       - name: Assemble static dashboards
         run: python scripts/build_site.py
+      - name: Validate refresh manifest and published metadata
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          site = Path("site")
+          manifest = json.loads((site / "data-refresh.json").read_text(encoding="utf-8"))
+          page = (site / "index.html").read_text(encoding="utf-8")
+          assert manifest["generated_at_utc"], manifest
+          assert manifest["git_sha"], manifest
+          assert len(manifest["datasets"]) == 5, manifest
+          assert manifest["generated_at_utc"] in page
+          assert all((site / slug / "index.html").is_file() for slug in (
+              "customer-retention-analytics", "subscription-revenue-analytics"
+          ))
+          print({"generated_at_utc": manifest["generated_at_utc"], "git_sha": manifest["git_sha"]})
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: analyst-dashboards-site
