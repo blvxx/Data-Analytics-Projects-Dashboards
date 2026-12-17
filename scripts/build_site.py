@@ -138,7 +138,7 @@ def main() -> None:
         ),
     }
     (SITE / "data-refresh.json").write_text(
-        json.dumps(refresh_manifest, ensure_ascii=False, indent=2) + "\\n",
+        json.dumps(refresh_manifest, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
     refresh_caption = (
