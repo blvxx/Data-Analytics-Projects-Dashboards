@@ -67,16 +67,9 @@ def parse_api_payload(payload: list[Any], indicator_code: str) -> list[dict[str,
     return rows
 
 
-def fetch_indicator(
-    indicator_code: str,
-    start_year: int,
-    end_year: int,
-    timeout: int = 60,
-) -> tuple[list[dict[str, Any]], list[Any]]:
-    country_path = ";".join(COUNTRIES)
-    url = f"{API_BASE}/country/{country_path}/indicator/{indicator_code}"
-    session = requests.Session()
-    retry = Retry(
+def build_world_bank_retry_policy() -> Retry:
+    """Return a bounded retry policy for temporary World Bank gateway failures."""
+    return Retry(
         total=8,
         connect=5,
         read=5,
@@ -89,6 +82,18 @@ def fetch_indicator(
         respect_retry_after_header=True,
         raise_on_status=True,
     )
+
+
+def fetch_indicator(
+    indicator_code: str,
+    start_year: int,
+    end_year: int,
+    timeout: int = 60,
+) -> tuple[list[dict[str, Any]], list[Any]]:
+    country_path = ";".join(COUNTRIES)
+    url = f"{API_BASE}/country/{country_path}/indicator/{indicator_code}"
+    session = requests.Session()
+    retry = build_world_bank_retry_policy()
     session.mount("https://", HTTPAdapter(max_retries=retry))
     params = {
         "format": "json",
