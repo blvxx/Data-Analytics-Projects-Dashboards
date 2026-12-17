@@ -147,8 +147,8 @@ def calculate_statistics(data: pd.DataFrame) -> dict[str, Any]:
         chi2, p_value, cramers_v = None, None, None
         minimum_expected_frequency = None
     return {
-        "visitor_type_revenue_chi2": float(chi2),
-        "visitor_type_revenue_p_value": float(p_value),
+        "visitor_type_revenue_chi2": float(chi2) if chi2 is not None else None,
+        "visitor_type_revenue_p_value": float(p_value) if p_value is not None else None,
         "visitor_type_revenue_cramers_v": cramers_v,
         "minimum_expected_cell_frequency": minimum_expected_frequency,
         "chi_square_assumption_warning": bool(

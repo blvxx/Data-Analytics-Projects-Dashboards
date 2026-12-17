@@ -1,7 +1,7 @@
 # Middle-readiness audit — Data Analyst Portfolio
 
-**Проверено:** 24 November 2026  
-**Репозиторий:** https://github.com/blvxx/analyst-portfolio  
+**Проверено:** 17 December 2026  
+**Репозиторий:** https://github.com/blvxx/Data-Analytics-Projects-Dashboards  
 **Целевая роль:** Data Analyst / Marketing Analyst  
 **Оценка относится к доказательствам в GitHub-портфолио, а не к общему уровню профессионального опыта кандидата.**
 
@@ -13,7 +13,7 @@
 
 Три проекта используют реальные открытые источники, все три полных ETL были выполнены в Docker Compose, данные проверены, SQL/DuckDB-агрегаты сверены с Python там, где это реализовано, тесты и CI проходят.
 
-Публичные интерактивные дашборды опубликованы через GitHub Pages. Полный workflow от 24.11.2026 успешно выполнил все три ETL, сборку статического сайта и шаг Deploy GitHub Pages. [Открыть сайт портфолио](https://blvxx.github.io/analyst-portfolio/) · [Проверить успешный deployment](https://github.com/blvxx/analyst-portfolio/actions/runs/45394565431).
+Публичные интерактивные дашборды опубликованы через GitHub Pages. Полный workflow от 24.11.2026 успешно выполнил все три ETL, сборку статического сайта и шаг Deploy GitHub Pages. [Открыть сайт портфолио](https://blvxx.github.io/Data-Analytics-Projects-Dashboards/) · [Проверить успешный deployment](https://github.com/blvxx/analyst-portfolio/actions/runs/45394565431).
 
 Эта оценка намеренно строже, чем «в репозитории есть три ноутбука»: она учитывает реальные запуски, источники, очистку, ограничения и проверяемые артефакты.
 
@@ -127,3 +127,12 @@
 ## 5. Честные границы
 
 Это портфолио демонстрирует аналитику на открытых данных, data quality, SQL, Python, воспроизводимость и визуализацию. Оно не доказывает коммерческую работу аналитиком, владение внутренними данными компании, влияние на реальные продажи или production ownership. В резюме эти проекты следует обозначать как independent/open-data analytics projects.
+
+
+## Дополнительная проверка от 17.12.2026
+
+- Публичная сборка Customer Retention переведена с копирования всего каталога на allowlist из 13 агрегатных отчётов. Сборка очищает целевой публичный каталог от устаревших или неразрешённых файлов; это закреплено отдельным regression test.
+- UCI workbook downloader проверяет CRC ZIP и внутреннюю структуру XLSX, использует временные файлы и атомарную замену.
+- World Bank API ingestion валидирует каждый объект наблюдения и страницы пагинации и закрывает session через context manager.
+- Marketing χ² output uses JSON null when a contingency table is degenerate; no non-standard NaN values are emitted for this case.
+- Полный набор тестов расширен до 33 cases; результаты последнего CI см. в workflow run linked from the repository README after validation.

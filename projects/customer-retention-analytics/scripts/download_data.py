@@ -7,7 +7,7 @@ import urllib.request
 import zipfile
 from pathlib import Path
 
-DATA_URL = "https://archive.ics.uci.edu/static/public/352/online-retail.zip"
+DATA_URL = "https://archive.ics.uci.edu/static/public/352/online+retail.zip"
 DEFAULT_DESTINATION = Path(__file__).resolve().parents[1] / "data" / "raw" / "Online Retail.xlsx"
 
 

@@ -14,7 +14,7 @@ on:
     - cron: "17 6 1 * *"
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: retail-data-refresh-${{ github.ref }}
@@ -24,6 +24,8 @@ jobs:
   refresh:
     runs-on: ubuntu-latest
     timeout-minutes: 45
+    permissions:
+      contents: write
     defaults:
       run:
         working-directory: projects/customer-retention-analytics
@@ -72,7 +74,7 @@ jobs:
             exit 0
           fi
 
-          git commit -m "data: refresh aggregate UCI retail analysis [skip ci]"
+          git commit -m "data: refresh aggregate UCI retail analysis"
 
           for attempt in 1 2 3; do
             echo "Push attempt ${attempt}: rebasing generated report on latest main."

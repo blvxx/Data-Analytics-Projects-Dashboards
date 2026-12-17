@@ -19,7 +19,8 @@ An end-to-end retail analytics case study built around the public **UCI Online R
 - Cross-checks that reconcile SQL gross sales and repeat-customer rates with the pandas pipeline.
 - Streamlit + Plotly dashboard with country filters and methodology notes.
 - Unit tests for data cleaning, metrics, RFM and cohort calculations.
-- SQLite schema, CTEs, window-function RFM/cohort queries and reconciliation checks against pandas.\n- GitHub Actions test workflow.
+- SQLite schema, CTEs, window-function RFM/cohort queries and reconciliation checks against pandas.
+- GitHub Actions test workflow with safe aggregate-only data refresh.
 
 ## Dataset
 
@@ -120,3 +121,8 @@ customer-retention-analytics/
 ## Source attribution
 
 Chen, D. (2015). *Online Retail*. UCI Machine Learning Repository. https://doi.org/10.24432/C5BW33. Licensed under CC BY 4.0. Please retain source attribution when reusing the dataset or derived materials.
+
+
+### Download integrity and refresh behavior
+
+The downloader validates the archive CRC and the required XLSX container entries before publishing a workbook. It writes temporary files beside the destination and atomically replaces the cached workbook only after full validation; a failed refresh therefore leaves an existing valid workbook intact. The monthly workflow stores only the explicit aggregate output set and allows a successful data update to trigger the public dashboard rebuild.
