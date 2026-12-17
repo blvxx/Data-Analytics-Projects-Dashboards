@@ -6,9 +6,13 @@ on:
     paths:
       - "projects/**"
       - "requirements.txt"
+      - "Dockerfile"
+      - "docker-compose.yml"
       - "scripts/**"
       - ".github/workflows/run-real-data.yml"
   workflow_dispatch:
+  schedule:
+    - cron: "17 6 1 * *"
 
 permissions:
   contents: read
@@ -16,7 +20,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: analyst-real-data-\${{ github.ref }}
+  group: analyst-real-data-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -152,6 +156,7 @@ jobs:
   build-site:
     name: Assemble dashboards and safe aggregate reports
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     needs: [marketing, ecommerce, macro]
     steps:
       - uses: actions/checkout@v4
@@ -178,18 +183,20 @@ jobs:
           path: site/
           if-no-files-found: error
           retention-days: 30
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site/
 
   deploy-pages:
-    name: Deploy GitHub Pages (manual runs only)
-    if: github.event_name == 'workflow_dispatch'
+    name: Deploy verified dashboards to GitHub Pages
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     needs: build-site
     environment:
       name: github-pages
-      url: \${{ steps.deployment.outputs.page_url }}
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
