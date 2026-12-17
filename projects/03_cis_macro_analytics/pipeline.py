@@ -77,14 +77,17 @@ def fetch_indicator(
     url = f"{API_BASE}/country/{country_path}/indicator/{indicator_code}"
     session = requests.Session()
     retry = Retry(
-        total=4,
-        connect=4,
-        read=4,
-        status=4,
-        backoff_factor=0.8,
+        total=8,
+        connect=5,
+        read=5,
+        status=8,
+        backoff_factor=1.2,
+        backoff_max=30,
+        backoff_jitter=0.3,
         status_forcelist=(429, 500, 502, 503, 504),
         allowed_methods=frozenset({"GET"}),
         respect_retry_after_header=True,
+        raise_on_status=True,
     )
     session.mount("https://", HTTPAdapter(max_retries=retry))
     params = {
