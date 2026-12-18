@@ -39,7 +39,7 @@
 ## Cohort analysis
 
 - First-purchase cohorts represented: 13
-- Weighted month-1 retention across cohorts with a full follow-up month: 22.50%
+- Weighted month-1 retention across cohorts with a full follow-up month: 22.71%
 
 ## Interpretation and limitations
 
