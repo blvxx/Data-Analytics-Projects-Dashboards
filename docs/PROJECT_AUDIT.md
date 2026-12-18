@@ -10,6 +10,7 @@ Five analytics cases using UCI public data, World Bank indicators and a syntheti
 - Source data is not committed; scripts download from declared providers.
 - Mixes Python, pandas, SQL, DuckDB, PostgreSQL and Plotly.
 - Includes quality checks, reconciliation, reproducible pipeline scripts and dashboard outputs.
+- Customer-retention cohort metrics now distinguish a true zero-retention month from a month that has not elapsed; aggregate weighted month-1 retention excludes immature cohorts.
 - Synthetic versus public dataset boundaries are disclosed.
 
 ## Gaps and risks
