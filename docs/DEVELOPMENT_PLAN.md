@@ -12,6 +12,7 @@
 - [ ] Add explicit metric definitions and denominators for conversion, net sales, RFM, cohort retention, MRR and churn.
 - [ ] Add Python/SQL parity checks for shared KPI formulas.
 - [x] Mark incomplete cohort follow-up periods as missing rather than zero and test that weighted month-1 retention includes only mature cohorts.
+- [x] Reconcile channel/region MRR to monthly ending MRR and bound active cohort counts in PostgreSQL quality checks.
 - [ ] Expand null, duplicate, refund, timezone and outlier tests.
 - [ ] Add reconciliation from source totals to cleaned/aggregated outputs.
 
