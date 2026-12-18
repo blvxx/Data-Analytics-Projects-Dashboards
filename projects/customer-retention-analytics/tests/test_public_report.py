@@ -54,6 +54,32 @@ def test_public_report_writes_aggregate_outputs_without_customer_ids(tmp_path):
     assert "synthetic" not in (output / "findings.md").read_text(encoding="utf-8").lower()
 
 
+def test_public_report_weights_month_one_retention_only_for_mature_cohorts(tmp_path):
+    source = tmp_path / "transactions.csv"
+    pd.DataFrame(
+        [
+            ["10001", "A", "Product A", 1, "2010-12-10 09:00:00", 10.0, 1001, "United Kingdom"],
+            ["10002", "B", "Product B", 1, "2011-01-10 09:00:00", 10.0, 1001, "United Kingdom"],
+            ["10003", "C", "Product C", 1, "2011-01-12 09:00:00", 10.0, 1002, "France"],
+            ["10004", "D", "Product D", 1, "2011-01-14 09:00:00", 10.0, 1003, "Germany"],
+        ],
+        columns=[
+            "InvoiceNo", "StockCode", "Description", "Quantity", "InvoiceDate",
+            "UnitPrice", "CustomerID", "Country",
+        ],
+    ).to_csv(source, index=False)
+
+    output = tmp_path / "generated"
+    summary = build_public_report(source, output)
+    cohort_sizes = pd.read_csv(output / "cohort_sizes.csv").set_index("cohort_month")
+
+    # The December cohort has one observed follow-up month (100% retention).
+    # January is the newest cohort and must not be treated as 0% retention.
+    assert summary["weighted_month_1_retention_pct"] == 100.0
+    assert cohort_sizes.loc["2010-12", "month_1_retention_pct"] == 100.0
+    assert pd.isna(cohort_sizes.loc["2011-01", "month_1_retention_pct"])
+
+
 def test_public_report_refuses_missing_workbook(tmp_path):
     missing = tmp_path / "missing.xlsx"
     try:
