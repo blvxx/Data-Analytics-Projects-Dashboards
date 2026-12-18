@@ -1,6 +1,6 @@
 # Data Analytics Projects & Dashboards — project audit
 
-**Audit date:** 2026-12-17
+**Audit date:** 2026-12-18
 
 ## Current shape
 Five analytics cases using UCI public data, World Bank indicators and a synthetic subscription dataset. The repository has Docker Compose, Make targets, shared dependencies, pytest and published interactive dashboards.
