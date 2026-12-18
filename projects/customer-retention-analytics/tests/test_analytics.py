@@ -77,6 +77,24 @@ def test_cohort_retention_starts_at_one_and_tracks_returning_customers(raw_trans
     assert retention.loc["2010-12", "month_2"] == pytest.approx(0.5)
 
 
+def test_cohort_retention_marks_unobserved_future_months_as_missing():
+    sales = pd.DataFrame(
+        [
+            {"CustomerID": "1001", "InvoiceDate": pd.Timestamp("2010-12-10")},
+            {"CustomerID": "1001", "InvoiceDate": pd.Timestamp("2011-01-10")},
+            {"CustomerID": "1002", "InvoiceDate": pd.Timestamp("2011-01-12")},
+        ]
+    )
+
+    retention = build_cohort_retention(sales)
+
+    # December has one complete follow-up month; January is the latest
+    # observed cohort and has no February data yet.
+    assert retention.loc["2010-12", "month_1"] == pytest.approx(1.0)
+    assert retention.loc["2011-01", "month_0"] == pytest.approx(1.0)
+    assert pd.isna(retention.loc["2011-01", "month_1"])
+
+
 def test_missing_columns_are_reported():
     with pytest.raises(ValueError, match="Missing required columns"):
         clean_transactions(pd.DataFrame({"InvoiceNo": ["1"]}))
