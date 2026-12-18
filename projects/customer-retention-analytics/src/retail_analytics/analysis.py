@@ -165,6 +165,22 @@ def build_cohort_retention(sales: pd.DataFrame) -> pd.DataFrame:
     if 0 not in cohort_data.columns:
         return pd.DataFrame()
     retention = cohort_data.div(cohort_data[0], axis=0)
+
+    # A cohort cannot have observed retention for calendar months that have
+    # not elapsed yet. Keep those cells missing rather than treating them as
+    # zero activity; otherwise the newest cohort is incorrectly counted as a
+    # complete month-1 churn cohort in weighted retention summaries.
+    latest_month = frame["invoice_month"].max()
+    for cohort_month in retention.index:
+        cohort_age = (
+            (latest_month.year - cohort_month.year) * 12
+            + latest_month.month
+            - cohort_month.month
+        )
+        immature_columns = [column for column in retention.columns if column > cohort_age]
+        if immature_columns:
+            retention.loc[cohort_month, immature_columns] = float("nan")
+
     retention.index = retention.index.astype(str)
     retention.columns = [f"month_{int(column)}" for column in retention.columns]
     return retention.round(4)
