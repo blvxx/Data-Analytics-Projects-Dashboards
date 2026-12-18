@@ -1,6 +1,6 @@
 # Data Analytics Projects & Dashboards — development plan
 
-**Plan date:** 2026-12-17
+**Plan date:** 2026-12-18
 
 ## P0 — reproducible project inventory
 - [ ] Map every project to source, download script, dependency set, run command, tests and output folder.
