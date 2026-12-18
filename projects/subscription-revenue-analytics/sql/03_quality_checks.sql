@@ -55,8 +55,23 @@ BEGIN
  IF EXISTS (
    SELECT 1 FROM bi_mart_cohort_retention
    WHERE retention_pct<0 OR retention_pct>100
+      OR month_number<0
+      OR active_customers>cohort_size
  ) THEN
-   RAISE EXCEPTION 'Cohort retention percentage is outside 0-100';
+   RAISE EXCEPTION 'Cohort retention counts or percentage are outside valid bounds';
+ END IF;
+
+ IF EXISTS (
+   SELECT 1
+   FROM bi_mart_monthly_kpis AS k
+   LEFT JOIN (
+     SELECT month_start,SUM(ending_mrr)::numeric(14,2) AS channel_mrr
+     FROM bi_mart_channel_performance
+     GROUP BY month_start
+   ) AS c USING(month_start)
+   WHERE ABS(k.ending_mrr-COALESCE(c.channel_mrr,0))>0.01
+ ) THEN
+   RAISE EXCEPTION 'Channel/region MRR does not reconcile to monthly ending MRR';
  END IF;
 
  RAISE NOTICE 'All subscription analytics quality checks passed.';
