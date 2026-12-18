@@ -114,6 +114,7 @@ customer-retention-analytics/
 - Cancellation invoices and negative-quantity lines are separated from positive sales.
 - Sales rows without CustomerID remain in revenue totals, but are excluded from RFM and cohort calculations.
 - Net sales subtract the observed refund/cancellation line values; the output should be interpreted using the documented row-level rules.
+- Month-N cohort retention is reported only after N complete calendar months have elapsed; immature follow-up periods are missing, not zero, and are excluded from weighted retention.
 - RFM scores are relative quartiles within the observed time window, not model probabilities. The SQL version uses NTILE(4), which can split ties differently from the pandas rank-based implementation.
 - The dataset is historical and observational. It does not support current-market claims or causal conclusions about marketing activity.
 - Public findings are generated only by the CI refresh from the original UCI workbook. The small bundled CSV remains a synthetic offline fixture and is never used to populate the published headline metrics.
