@@ -39,7 +39,7 @@ The fixture is deliberately synthetic: 30 fictional customer records, 3 plan tie
 - Lifecycle deltas with LAG(), aggregate filters and conditional calculations.
 - Retention and moving averages using window functions.
 - CTE-based models, reusable views, explicit metric definitions and reconciliation checks.
-- SQL-based data-quality assertions that fail CI on invalid transitions or a broken MRR bridge.
+- SQL-based data-quality assertions that fail CI on invalid transitions, a broken MRR bridge, channel/region MRR reconciliation gaps or cohort counts outside their defined bounds.
 
 ## Metric definitions
 
