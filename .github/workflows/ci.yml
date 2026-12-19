@@ -23,8 +23,18 @@ jobs:
         run: python -m pip install -r requirements.txt
       - name: Install Customer Retention project in editable mode
         run: python -m pip install -e "projects/customer-retention-analytics[dev]"
+      - name: Prepare machine-readable test report
+        run: mkdir -p test-results
       - name: Run tests
-        run: python -m pytest -q
+        run: python -m pytest -q --junitxml=test-results/analytics-root-junit.xml
+      - name: Upload analytics root test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: analytics-root-ci-junit
+          path: test-results/analytics-root-junit.xml
+          if-no-files-found: warn
+          retention-days: 14
       - name: Compile project code
         run: python -m compileall -q projects scripts
       - name: Run test suite inside Docker Compose
