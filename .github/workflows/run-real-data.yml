@@ -35,6 +35,7 @@ jobs:
       - name: Build image and run the full source pipeline in Docker
         run: docker compose run --build --rm marketing
       - name: Validate source size and KPI reconciliation
+        id: validate-marketing
         run: |
           python - <<'PY'
           import json
@@ -50,6 +51,24 @@ jobs:
           assert (out / "findings.md").stat().st_size > 100
           print({"raw_rows": quality["raw_rows"], "sessions": overall["sessions"], "purchases": overall["purchases"], "sql_reconciliation": sql})
           PY
+      - name: Write marketing quality-gate JUnit report
+        if: always()
+        env:
+          VALIDATION_OUTCOME: ${{ steps.validate-marketing.outcome }}
+        run: >-
+          python scripts/write_junit_gate.py
+          --output test-results/marketing-quality-gate.xml
+          --suite real_data.marketing
+          --test-name source-volume-kpi-and-sql-reconciliation
+          --outcome "$VALIDATION_OUTCOME"
+      - name: Upload marketing JUnit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: real-data-marketing-junit
+          path: test-results/marketing-quality-gate.xml
+          if-no-files-found: warn
+          retention-days: 14
       - uses: actions/upload-artifact@v4
         with:
           name: marketing-results
@@ -78,6 +97,7 @@ jobs:
       - name: Build image and run the 1M+ row pipeline in Docker
         run: docker compose run --build --rm ecommerce
       - name: Validate source volume, quality and SQL reconciliation
+        id: validate-ecommerce
         run: |
           python - <<'PY'
           import json
@@ -94,6 +114,24 @@ jobs:
           assert (out / "findings.md").stat().st_size > 100
           print({"raw_rows": quality["raw_rows"], "sale_rows": quality["sale_rows"], "gross_sales_gbp": summary["gross_sales_gbp"], "repeat_rate": summary["repeat_customer_rate"], "sql_reconciliation": sql})
           PY
+      - name: Write ecommerce quality-gate JUnit report
+        if: always()
+        env:
+          VALIDATION_OUTCOME: ${{ steps.validate-ecommerce.outcome }}
+        run: >-
+          python scripts/write_junit_gate.py
+          --output test-results/ecommerce-quality-gate.xml
+          --suite real_data.ecommerce
+          --test-name source-volume-sales-quality-and-sql-reconciliation
+          --outcome "$VALIDATION_OUTCOME"
+      - name: Upload ecommerce JUnit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: real-data-ecommerce-junit
+          path: test-results/ecommerce-quality-gate.xml
+          if-no-files-found: warn
+          retention-days: 14
       - uses: actions/upload-artifact@v4
         with:
           name: ecommerce-results
@@ -122,6 +160,7 @@ jobs:
       - name: Build image and run the World Bank API pipeline in Docker
         run: docker compose run --build --rm macro
       - name: Validate country-year coverage and data quality
+        id: validate-macro
         run: |
           python - <<'PY'
           import json
@@ -136,6 +175,24 @@ jobs:
           assert (out / "findings.md").stat().st_size > 100
           print({"panel_rows": quality["panel_rows"], "observations": quality["long_observation_rows"], "missing": quality["missing_values_by_indicator_in_country_year_grid"], "sql_reconciliation": sql})
           PY
+      - name: Write macro quality-gate JUnit report
+        if: always()
+        env:
+          VALIDATION_OUTCOME: ${{ steps.validate-macro.outcome }}
+        run: >-
+          python scripts/write_junit_gate.py
+          --output test-results/macro-quality-gate.xml
+          --suite real_data.macro
+          --test-name country-year-coverage-data-quality-and-sql-reconciliation
+          --outcome "$VALIDATION_OUTCOME"
+      - name: Upload macro JUnit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: real-data-macro-junit
+          path: test-results/macro-quality-gate.xml
+          if-no-files-found: warn
+          retention-days: 14
       - uses: actions/upload-artifact@v4
         with:
           name: macro-results
