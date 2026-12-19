@@ -52,8 +52,30 @@ jobs:
         run: psql -v ON_ERROR_STOP=1 -f sql/02_marts.sql
 
       - name: Run data-quality and reconciliation assertions
+        id: quality-gate
         working-directory: projects/subscription-revenue-analytics
         run: psql -v ON_ERROR_STOP=1 -f sql/03_quality_checks.sql
+
+      - name: Write SQL quality-gate JUnit report
+        if: always()
+        working-directory: projects/subscription-revenue-analytics
+        env:
+          VALIDATION_OUTCOME: ${{ steps.quality-gate.outcome }}
+        run: >-
+          python ../../scripts/write_junit_gate.py
+          --output test-results/subscription-revenue-quality-gate.xml
+          --suite subscription_revenue.sql_quality
+          --test-name subscription-mart-reconciliation-assertions
+          --outcome "$VALIDATION_OUTCOME"
+
+      - name: Upload SQL quality-gate JUnit report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: subscription-revenue-quality-junit
+          path: projects/subscription-revenue-analytics/test-results/subscription-revenue-quality-gate.xml
+          if-no-files-found: warn
+          retention-days: 14
 
       - name: Export BI-ready aggregate outputs
         working-directory: projects/subscription-revenue-analytics
