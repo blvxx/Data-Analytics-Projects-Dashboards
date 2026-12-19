@@ -33,5 +33,15 @@ jobs:
         run: python -m pip install -e ".[dev]"
       - name: Compile application and modules
         run: python -m compileall -q app.py scripts src
+      - name: Prepare machine-readable test report
+        run: mkdir -p test-results
       - name: Run tests
-        run: pytest
+        run: pytest -q --junitxml=test-results/customer-retention-junit.xml
+      - name: Upload customer retention test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: customer-retention-analytics-junit
+          path: projects/customer-retention-analytics/test-results/customer-retention-junit.xml
+          if-no-files-found: warn
+          retention-days: 14
