@@ -1,0 +1,36 @@
+name: Feature request
+description: Propose an analytics metric, dashboard or reproducibility improvement.
+title: "[FEATURE] "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: project
+    attributes:
+      label: Affected project
+      options:
+        - Marketing Analytics
+        - E-commerce Analytics
+        - CIS Macro Analytics
+        - Customer Retention & Sales
+        - Subscription Revenue & Retention
+        - Shared CI / dashboard
+    validations:
+      required: true
+  - type: textarea
+    id: question
+    attributes:
+      label: Business question
+    validations:
+      required: true
+  - type: textarea
+    id: metric
+    attributes:
+      label: Metric definition and acceptance criteria
+    validations:
+      required: true
+  - type: textarea
+    id: data
+    attributes:
+      label: Source, license and privacy considerations
+    validations:
+      required: true

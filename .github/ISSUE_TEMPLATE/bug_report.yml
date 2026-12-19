@@ -1,0 +1,37 @@
+name: Bug report
+description: Report a reproducible data, metric, pipeline or dashboard defect.
+title: "[BUG] "
+labels: ["bug"]
+body:
+  - type: dropdown
+    id: project
+    attributes:
+      label: Affected project
+      options:
+        - Marketing Analytics
+        - E-commerce Analytics
+        - CIS Macro Analytics
+        - Customer Retention & Sales
+        - Subscription Revenue & Retention
+        - Shared CI / dashboard
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Observed and expected result
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Dataset source/version and reproduction steps
+      description: Do not attach private rows or unlicensed raw data.
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Aggregate output, error or test report
+    validations:
+      required: false
