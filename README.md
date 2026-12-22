@@ -4,17 +4,12 @@
 
 > **Engineering context:** part of the [blvxx Independent Engineering lab](https://blvxx.github.io/portfolio/). This repository contains reproducible analytics projects, data pipelines, SQL/Python analysis and dashboard evidence.
 
-
 **Focus:** reproducible analytics · data provenance · SQL / Python · business metrics · dashboards
 **Stack:** Python · SQL · pandas · DuckDB · Plotly
 
 [Открыть опубликованные интерактивные дашборды](https://blvxx.github.io/Data-Analytics-Projects-Dashboards/) · [Посмотреть исходный код и ETL](https://github.com/blvxx/Data-Analytics-Projects-Dashboards)
 
 Портфолио из пяти аналитических кейсов. Три проекта — воспроизводимые pipeline на открытых реальных данных; ещё два — самостоятельные кейсы по Customer Retention и Subscription Revenue. Материалы показывают сбор и очистку данных, SQL/Python-анализ, бизнес-метрики, проверки качества и ограничения.
-
-<!-- PROFILE_CARD_START -->
-<!-- Approved original 400x400 visual card. Add at assets/profile-card.webp without cropping or resizing. -->
-<!-- PROFILE_CARD_END -->
 
 ## Что можно проверить за несколько минут
 
@@ -163,7 +158,6 @@ CI проверяет 35 pytest-тестов, синтаксис Python и по�
 
 Код репозитория распространяется по MIT License. Лицензии исходных наборов данных отличаются и указаны выше; лицензия кода не заменяет лицензию данных.
 
-
 ## Опубликованные проекты и страницы
 
 Статический сайт собирается из пяти аналитических кейсов. Первые три проекта публикуют интерактивные HTML-дашборды из воспроизводимых pipeline; Customer Retention и Subscription Revenue публикуют отдельные страницы кейсов с методологией и ограничениями.
@@ -181,7 +175,6 @@ CI проверяет 35 pytest-тестов, синтаксис Python и по�
 ## Смежный инженерный кейс: Data Quality и ETL QA
 
 Дополняющий проект по тестированию слоёв хранилища PostgreSQL, оркестрации Airflow, сверке source-to-target, повторным запускам и DQ-проверкам: [DWH Data Quality & ETL Testing Platform](https://github.com/blvxx/qa-engineering-labs/tree/main/dwh-data-quality-testing). Это отдельная инженерная лаборатория на синтетических данных, а не один из трёх аналитических проектов на открытых данных выше.
-
 
 ## Дополнительные инженерные гарантии
 
